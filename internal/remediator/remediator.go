@@ -1,23 +1,20 @@
-// concord-plugin-aws-remediator implements three Remediator actions
-// against AWS APIs:
+// Package remediator implements three Remediator actions against AWS APIs:
 //
-//   s3.enable_public_access_block — covers CIS AWS 2.1.5, HIPAA SC-28
-//   iam.attach_mfa_policy         — covers IA-2, CC6.1
-//   kms.enable_key_rotation       — covers SC-12, PCI 3.6
+//	s3.enable_public_access_block — covers CIS AWS 2.1.5, HIPAA SC-28
+//	iam.attach_mfa_policy         — covers IA-2, CC6.1
+//	kms.enable_key_rotation       — covers SC-12, PCI 3.6
 //
 // The plugin reads AWS credentials from the standard SDK chain — the
 // host (CLI) must export AWS_PROFILE / AWS_REGION / AWS_ACCESS_KEY_ID
 // etc. before invoking the plugin. The plugin makes no assumptions
 // about credential provenance.
-package main
+package remediator
 
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -34,11 +31,17 @@ const (
 	actionKMSKeyRotation      = "kms.enable_key_rotation"
 )
 
-type remediator struct {
+// Remediator performs AWS state-change actions on behalf of the host.
+type Remediator struct {
 	cfg aws.Config
 }
 
-func (r *remediator) Capabilities() plugin.RemediatorCapabilities {
+// New returns a Remediator that issues AWS calls using cfg.
+func New(cfg aws.Config) *Remediator {
+	return &Remediator{cfg: cfg}
+}
+
+func (r *Remediator) Capabilities() plugin.RemediatorCapabilities {
 	return plugin.RemediatorCapabilities{
 		Source:  source,
 		Version: version,
@@ -52,15 +55,15 @@ func (r *remediator) Capabilities() plugin.RemediatorCapabilities {
 	}
 }
 
-func (r *remediator) DryRun(ctx context.Context, req plugin.RemediateRequest) (plugin.RemediateResponse, error) {
+func (r *Remediator) DryRun(ctx context.Context, req plugin.RemediateRequest) (plugin.RemediateResponse, error) {
 	return r.run(ctx, req, false)
 }
 
-func (r *remediator) Execute(ctx context.Context, req plugin.RemediateRequest) (plugin.RemediateResponse, error) {
+func (r *Remediator) Execute(ctx context.Context, req plugin.RemediateRequest) (plugin.RemediateResponse, error) {
 	return r.run(ctx, req, true)
 }
 
-func (r *remediator) run(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
+func (r *Remediator) run(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
 	switch req.Action {
 	case actionS3PublicAccessBlock:
 		return r.s3PublicAccessBlock(ctx, req, exec)
@@ -73,15 +76,6 @@ func (r *remediator) run(ctx context.Context, req plugin.RemediateRequest, exec 
 		Outcome:      "failed",
 		ErrorMessage: fmt.Sprintf("unknown action %q", req.Action),
 	}, nil
-}
-
-func main() {
-	cfg, err := config.LoadDefaultConfig(context.Background())
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "aws-remediator: load AWS config: %v\n", err)
-		os.Exit(2)
-	}
-	plugin.ServeRemediator(&remediator{cfg: cfg})
 }
 
 // outcome returns "executed" when exec is true and the action succeeded,

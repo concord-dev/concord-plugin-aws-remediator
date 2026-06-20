@@ -1,4 +1,4 @@
-package main
+package remediator
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 // KMS key. Covers PCI DSS §3.6.4, NIST SC-12, HIPAA §164.312(a)(2)(iv).
 //
 // Params: key_id (string, required) — the KMS key id or ARN.
-func (r *remediator) kmsEnableKeyRotation(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
+func (r *Remediator) kmsEnableKeyRotation(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
 	keyID, err := stringParam(req.Params, "key_id")
 	if err != nil {
 		return plugin.RemediateResponse{Outcome: "failed", ErrorMessage: err.Error()}, nil

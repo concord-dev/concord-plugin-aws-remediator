@@ -1,4 +1,4 @@
-package main
+package remediator
 
 import (
 	"context"
@@ -16,7 +16,7 @@ import (
 // idempotently from a known JSON body so dry-runs are deterministic.
 //
 // Params: user (string, required) — the IAM username.
-func (r *remediator) iamAttachMFAPolicy(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
+func (r *Remediator) iamAttachMFAPolicy(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
 	username, err := stringParam(req.Params, "user")
 	if err != nil {
 		return plugin.RemediateResponse{Outcome: "failed", ErrorMessage: err.Error()}, nil

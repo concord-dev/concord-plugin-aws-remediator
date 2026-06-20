@@ -4,7 +4,7 @@ BIN := bin/concord-plugin-aws-remediator
 
 build: tidy
 	mkdir -p bin
-	go build -o $(BIN) .
+	go build -o $(BIN) ./cmd/concord-plugin-aws-remediator
 
 vet:
 	go vet ./...

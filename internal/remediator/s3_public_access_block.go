@@ -1,4 +1,4 @@
-package main
+package remediator
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 // s3PublicAccessBlock enables the four S3 public-access-block flags on a
 // bucket. Covers CIS AWS 2.1.5, HIPAA §164.308(a)(4)(ii)(B),
 // NIST SC-28(2).
-func (r *remediator) s3PublicAccessBlock(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
+func (r *Remediator) s3PublicAccessBlock(ctx context.Context, req plugin.RemediateRequest, exec bool) (plugin.RemediateResponse, error) {
 	bucket, err := stringParam(req.Params, "bucket")
 	if err != nil {
 		return plugin.RemediateResponse{Outcome: "failed", ErrorMessage: err.Error()}, nil
