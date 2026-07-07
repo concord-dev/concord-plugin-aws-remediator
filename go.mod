@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/iam v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/kms v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.61.0
-	github.com/concord-dev/concord-plugin-sdk v0.0.0-00010101000000-000000000000
+	github.com/concord-dev/concord-plugin-sdk v0.1.0
 )
 
 require (
@@ -42,5 +42,3 @@ require (
 	google.golang.org/grpc v1.81.1 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
 )
-
-replace github.com/concord-dev/concord-plugin-sdk => ../concord-plugin-sdk
